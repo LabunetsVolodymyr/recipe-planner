@@ -1,0 +1,61 @@
+{
+  "name": "recipe-planner",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "run-p type-check \"build-only {@}\" --",
+    "preview": "vite preview",
+    "build-only": "vite build",
+    "type-check": "vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.node.json",
+    "lint": "run-s \"lint:*\"",
+    "lint:oxlint": "oxlint . --fix",
+    "lint:eslint": "eslint . --fix --cache",
+    "ci:lint": "oxlint . && eslint .",
+    "format": "prettier --write --experimental-cli src/",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "@primeuix/themes": "^3.1.1",
+    "@vee-validate/zod": "^4.15.1",
+    "axios": "^1.22.0",
+    "pinia": "^4.1.0",
+    "pinia-plugin-persistedstate": "^4.7.1",
+    "primeicons": "^8.1.0",
+    "primevue": "^5.0.6",
+    "vee-validate": "^4.15.1",
+    "vue": "^3.5.47",
+    "vue-router": "^5.6.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tsconfig/node26": "^26.0.2",
+    "@types/node": "^26.6.11",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vue/eslint-config-typescript": "^14.9.0",
+    "@vue/tsconfig": "^0.9.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-oxlint": "~1.97.0",
+    "eslint-plugin-vue": "~10.13.0",
+    "husky": "^9.1.7",
+    "jiti": "^2.7.0",
+    "npm-run-all2": "^9.1.0",
+    "oxlint": "~1.97.0",
+    "prettier": "3.10.2",
+    "tailwindcss": "^4.3.5",
+    "tailwindcss-primeui": "^0.6.1",
+    "typescript": "~6.0.0",
+    "vite": "^8.4.2",
+    "vite-plugin-vue-devtools": "^8.2.1",
+    "vue-eslint-parser": "^10.5.1",
+    "vue-tsc": "^3.4.1"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24.12.0"
+  }
+}
