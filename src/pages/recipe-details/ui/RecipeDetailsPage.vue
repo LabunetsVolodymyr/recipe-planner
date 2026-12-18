@@ -79,7 +79,6 @@ function goBack(): void {
 
             <div class="flex flex-wrap gap-2">
               <FavoriteButton :recipe-id="recipe.id" show-label />
-              <!-- «Додати в план» додасть учасник 3 у задачі з формою плану -->
             </div>
           </div>
         </div>
