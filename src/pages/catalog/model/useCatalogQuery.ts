@@ -1,6 +1,7 @@
 import { computed } from 'vue'
 import { useRoute, useRouter, type LocationQuery } from 'vue-router'
 import type { RecipeSortField, SortOrder } from '@/entities/recipe'
+import { MEAL_TYPES, type MealType } from '@/entities/tag'
 
 export interface CatalogQuery {
   q: string
@@ -8,6 +9,7 @@ export interface CatalogQuery {
   order: SortOrder
   page: number
   tag?: string
+  mealType?: MealType
 }
 
 type NavigationMode = 'push' | 'replace'
@@ -38,6 +40,7 @@ function parseQuery(query: LocationQuery): CatalogQuery {
     order: sortBy && firstValue(query.order) === 'desc' ? 'desc' : 'asc',
     page: parsePage(firstValue(query.page)),
     tag: firstValue(query.tag)?.trim() || undefined,
+    mealType: MEAL_TYPES.find((type) => type === firstValue(query.mealType)),
   }
 }
 
@@ -48,6 +51,7 @@ function toLocationQuery(state: CatalogQuery, base: LocationQuery): LocationQuer
   delete query.order
   delete query.page
   delete query.tag
+  delete query.mealType
 
   if (state.q) query.q = state.q
   if (state.sortBy) {
@@ -55,6 +59,7 @@ function toLocationQuery(state: CatalogQuery, base: LocationQuery): LocationQuer
     query.order = state.order
   }
   if (state.tag) query.tag = state.tag
+  if (state.mealType) query.mealType = state.mealType
   if (state.page > 1) query.page = String(state.page)
   return query
 }
@@ -77,7 +82,18 @@ export function useCatalogQuery() {
 
   return {
     state,
-    setSearch: (q: string) => update({ q: q.trim() }),
+    setSearch: (value: string) => {
+      const q = value.trim()
+      update(q ? { q, tag: undefined, mealType: undefined } : { q })
+    },
+    setFilter: (filter: { tag: string | null; mealType: MealType | null }) => {
+      const active = Boolean(filter.tag || filter.mealType)
+      update({
+        tag: filter.tag ?? undefined,
+        mealType: filter.mealType ?? undefined,
+        ...(active ? { q: '' } : {}),
+      })
+    },
     setSort: (sort: { sortBy?: RecipeSortField; order: SortOrder }) => update(sort),
     setPage: (page: number, mode: NavigationMode = 'push') => update({ page }, mode),
   }
