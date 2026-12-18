@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { RecipeCard, type Recipe } from '@/entities/recipe'
+import { RecipeCard, prefetchRecipe, type Recipe } from '@/entities/recipe'
 import { AppPagination, StateView } from '@/shared/ui'
 
 const props = defineProps<{
@@ -30,7 +30,11 @@ const showPagination = computed(() => !props.error && props.total > 0)
     <StateView :loading="loading" :error="error" :empty="isEmpty" @retry="emit('retry')">
       <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <li v-for="recipe in recipes" :key="recipe.id">
-          <RecipeCard :recipe="recipe" :to="{ name: 'recipe', params: { id: String(recipe.id) } }">
+          <RecipeCard
+            :recipe="recipe"
+            :to="{ name: 'recipe', params: { id: String(recipe.id) } }"
+            @hover="prefetchRecipe($event.id)"
+          >
             <template v-if="$slots.actions" #actions="{ recipe: item }">
               <slot name="actions" :recipe="item" />
             </template>
