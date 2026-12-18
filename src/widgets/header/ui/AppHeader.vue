@@ -33,16 +33,17 @@ const menuOpen = ref(false)
 
       <ThemeToggle class="ml-auto md:ml-0" />
 
-      <Button
-        class="md:hidden"
-        icon="pi pi-bars"
-        severity="secondary"
-        text
-        rounded
-        aria-label="Відкрити меню"
-        :aria-expanded="menuOpen"
-        @click="menuOpen = true"
-      />
+      <div class="md:hidden">
+        <Button
+          icon="pi pi-bars"
+          severity="secondary"
+          text
+          rounded
+          aria-label="Відкрити меню"
+          :aria-expanded="menuOpen"
+          @click="menuOpen = true"
+        />
+      </div>
     </div>
 
     <Drawer v-model:visible="menuOpen" position="right" header="Меню">
