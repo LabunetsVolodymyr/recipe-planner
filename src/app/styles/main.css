@@ -2,3 +2,9 @@
 @plugin 'tailwindcss-primeui';
 @import 'primeicons/primeicons.css';
 @custom-variant dark (&:where(.app-dark, .app-dark *));
+
+@layer base {
+  body {
+    @apply bg-surface-50 text-color dark:bg-surface-950;
+  }
+}
