@@ -2,6 +2,8 @@ import { http } from '@/shared/api'
 import type { Recipe, RecipeDraft, RecipeListParams, RecipePage } from '../model/types'
 import type { CreatedRecipeDto, RecipeDto, RecipeListDto } from './dto'
 import { SORT_FIELD_TO_DTO, mapCreatedRecipe, mapDraftToDto, mapRecipe } from './mappers'
+import { isAxiosError } from 'axios'
+import { RecipeNotFoundError } from '../model/errors'
 
 const DEFAULT_PAGE_SIZE = 12
 
@@ -49,8 +51,15 @@ export const recipeRepository = {
   },
 
   async getById(id: number): Promise<Recipe> {
-    const { data } = await http.get<RecipeDto>(`/recipes/${id}`)
-    return mapRecipe(data)
+    try {
+      const { data } = await http.get<RecipeDto>(`/recipes/${id}`)
+      return mapRecipe(data)
+    } catch (error) {
+      if (isAxiosError(error) && error.response?.status === 404) {
+        throw new RecipeNotFoundError(id)
+      }
+      throw error
+    }
   },
 
   async create(draft: RecipeDraft): Promise<Recipe> {
