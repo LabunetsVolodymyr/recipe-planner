@@ -9,21 +9,23 @@ export interface RecipeQueryParams extends RecipeListParams {
 const ERROR_MESSAGE = 'Не вдалося завантажити рецепти. Перевірте з’єднання та спробуйте ще раз.'
 const DEFAULT_PAGE_SIZE = 12
 
-function hasTag(recipe: Recipe, tag: string): boolean {
-  const normalized = tag.toLowerCase()
-  return recipe.tags.some((t) => t.toLowerCase() === normalized)
+function includesValue(values: string[], expected: string): boolean {
+  const normalized = expected.toLowerCase()
+  return values.some((value) => value.toLowerCase() === normalized)
 }
 
-async function searchByTag(q: string, tag: string, params: RecipeListParams): Promise<RecipePage> {
-  const page = params.page ?? 1
-  const pageSize = params.pageSize ?? DEFAULT_PAGE_SIZE
-  const all = await recipeRepository.search(q, {
-    sortBy: params.sortBy,
-    order: params.order,
-    page: 1,
-    pageSize: 0,
-  })
-  const filtered = all.items.filter((recipe) => hasTag(recipe, tag))
+async function fetchCombined(q: string, params: RecipeListParams): Promise<RecipePage> {
+  const { tag, mealType, sortBy, order, page = 1, pageSize = DEFAULT_PAGE_SIZE } = params
+  const all = { sortBy, order, page: 1, pageSize: 0 }
+  const source = q
+    ? await recipeRepository.search(q, all)
+    : await recipeRepository.getList({ ...all, tag })
+
+  const filtered = source.items.filter(
+    (recipe) =>
+      (!tag || includesValue(recipe.tags, tag)) &&
+      (!mealType || includesValue(recipe.mealTypes, mealType)),
+  )
   const start = (page - 1) * pageSize
   return {
     items: filtered.slice(start, start + pageSize),
@@ -33,11 +35,11 @@ async function searchByTag(q: string, tag: string, params: RecipeListParams): Pr
   }
 }
 
-function fetchRecipes({ q, ...params }: RecipeQueryParams): Promise<RecipePage> {
-  const query = q?.trim()
-  if (!query) return recipeRepository.getList(params)
-  if (params.tag) return searchByTag(query, params.tag, params)
-  return recipeRepository.search(query, params)
+function fetchRecipes({ q = '', ...params }: RecipeQueryParams): Promise<RecipePage> {
+  const query = q.trim()
+  const activeFilters = [query, params.tag, params.mealType].filter(Boolean).length
+  if (activeFilters > 1) return fetchCombined(query, params)
+  return query ? recipeRepository.search(query, params) : recipeRepository.getList(params)
 }
 
 export function useRecipes(params: MaybeRefOrGetter<RecipeQueryParams> = {}) {
