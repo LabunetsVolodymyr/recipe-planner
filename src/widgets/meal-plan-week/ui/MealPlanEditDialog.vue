@@ -38,7 +38,8 @@ const mealTypeOptions = MEAL_TYPES.map((value) => ({
 
 const selectedDay = ref<DayOfWeek>('monday')
 const selectedMealType = ref<MealType>('breakfast')
-const servings = ref(1)
+const servings = ref<number | null>(1)
+const servingsError = ref<string | null>(null)
 
 const dialogTitle = computed(() =>
   props.recipeName ? `Редагувати: ${props.recipeName}` : 'Редагувати запис',
@@ -51,21 +52,42 @@ watch(
     selectedDay.value = entry.day
     selectedMealType.value = entry.mealType
     servings.value = entry.servings
+    servingsError.value = null
   },
   { immediate: true },
 )
 
+watch(servings, () => {
+  if (servingsError.value) {
+    servingsError.value = null
+  }
+})
+
 function closeDialog(): void {
+  servingsError.value = null
   emit('update:visible', false)
 }
 
 function handleSave(): void {
   if (!props.entry) return
 
+  const value = servings.value
+  if (value === null || !Number.isFinite(value) || value < 1) {
+    servingsError.value =
+      'Кількість порцій має бути не менше 1. Щоб прибрати страву з плану, натисніть іконку кошика.'
+    return
+  }
+
+  if (value > 20) {
+    servingsError.value = 'Кількість порцій не може перевищувати 20.'
+    return
+  }
+
+  servingsError.value = null
   emit('save', props.entry.id, {
     day: selectedDay.value,
     mealType: selectedMealType.value,
-    servings: Math.max(1, Math.min(20, servings.value || 1)),
+    servings: Math.floor(value),
   })
   closeDialog()
 }
@@ -109,11 +131,15 @@ function handleSave(): void {
         <InputNumber
           id="edit-meal-servings"
           v-model="servings"
-          :min="1"
+          :min="0"
           :max="20"
+          :invalid="Boolean(servingsError)"
           show-buttons
           class="w-full"
         />
+        <small v-if="servingsError" class="text-xs text-red-500">
+          {{ servingsError }}
+        </small>
       </div>
 
       <div class="mt-2 flex justify-end gap-2">
