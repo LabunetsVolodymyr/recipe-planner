@@ -2,6 +2,7 @@
 import { useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import Tag from 'primevue/tag'
+import { AddToMealPlanButton } from '@/features/add-to-meal-plan'
 import { FavoriteButton } from '@/features/toggle-favorite'
 import { BaseCard, StateView } from '@/shared/ui'
 import { useRecipeDetails } from '../model/useRecipeDetails'
@@ -63,7 +64,12 @@ function goBack(): void {
 
             <div class="flex flex-wrap gap-2">
               <Tag :value="recipe.difficulty" :severity="DIFFICULTY_SEVERITY[recipe.difficulty]" />
-              <Tag v-for="type in recipe.mealTypes" :key="type" :value="type" severity="secondary" />
+              <Tag
+                v-for="type in recipe.mealTypes"
+                :key="type"
+                :value="type"
+                severity="secondary"
+              />
             </div>
 
             <nav v-if="recipe.tags.length" aria-label="Теги рецепта" class="flex flex-wrap gap-2">
@@ -79,6 +85,7 @@ function goBack(): void {
 
             <div class="flex flex-wrap gap-2">
               <FavoriteButton :recipe-id="recipe.id" show-label />
+              <AddToMealPlanButton :recipe-id="recipe.id" :recipe-name="recipe.name" />
             </div>
           </div>
         </div>
