@@ -16,12 +16,14 @@ const mealPlanStore = useMealPlanStore()
 const toast = useToast()
 
 const isVisible = ref(false)
+const formKey = ref(0)
 
 const dialogTitle = computed(() =>
   props.recipeName ? `Додати в план: ${props.recipeName}` : 'Додати в план харчування',
 )
 
 function openDialog(): void {
+  formKey.value += 1
   isVisible.value = true
 }
 
@@ -63,6 +65,11 @@ function handleSubmit(values: MealPlanEntryFormValues): void {
     :header="dialogTitle"
     :style="{ width: '26rem', maxWidth: 'calc(100vw - 2rem)' }"
   >
-    <MealPlanEntryForm submit-label="Додати" @submit="handleSubmit" @cancel="closeDialog" />
+    <MealPlanEntryForm
+      :key="formKey"
+      submit-label="Додати"
+      @submit="handleSubmit"
+      @cancel="closeDialog"
+    />
   </Dialog>
 </template>
