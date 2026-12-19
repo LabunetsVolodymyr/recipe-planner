@@ -74,9 +74,9 @@ const onSubmit = handleSubmit((values) => {
     <div class="flex flex-col gap-1.5">
       <label for="meal-plan-day" class="text-sm font-medium">День тижня</label>
       <Select
-        id="meal-plan-day"
         v-model="day"
         v-bind="dayAttrs"
+        input-id="meal-plan-day"
         :options="dayOptions"
         option-label="label"
         option-value="value"
@@ -89,9 +89,9 @@ const onSubmit = handleSubmit((values) => {
     <div class="flex flex-col gap-1.5">
       <label for="meal-plan-type" class="text-sm font-medium">Прийом їжі</label>
       <Select
-        id="meal-plan-type"
         v-model="mealType"
         v-bind="mealTypeAttrs"
+        input-id="meal-plan-type"
         :options="mealTypeOptions"
         option-label="label"
         option-value="value"
@@ -104,9 +104,9 @@ const onSubmit = handleSubmit((values) => {
     <div class="flex flex-col gap-1.5">
       <label for="meal-plan-servings" class="text-sm font-medium">Кількість порцій</label>
       <InputNumber
-        id="meal-plan-servings"
         v-model="servings"
         v-bind="servingsAttrs"
+        input-id="meal-plan-servings"
         :min="1"
         :max="20"
         :invalid="Boolean(errors.servings)"
