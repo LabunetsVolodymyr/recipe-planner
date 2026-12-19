@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { onBeforeUnmount, onDeactivated, ref, watch } from 'vue'
 import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
 import InputText from 'primevue/inputtext'
@@ -40,6 +40,11 @@ watch(
     if (value !== text.value.trim()) text.value = value
   },
 )
+
+onDeactivated(() => {
+  clearTimeout(timer)
+  text.value = props.modelValue
+})
 
 onBeforeUnmount(() => clearTimeout(timer))
 </script>
