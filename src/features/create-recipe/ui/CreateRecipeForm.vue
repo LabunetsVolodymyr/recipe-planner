@@ -33,7 +33,7 @@ const [cookTime] = defineField('cookTime')
 const [servings] = defineField('servings')
 const [difficulty] = defineField('difficulty')
 
-const { pending, error, submit, retry } = useCreateRecipe()
+const { pending, error, submit } = useCreateRecipe()
 
 function finish(): void {
   resetForm()
@@ -44,9 +44,6 @@ const onSubmit = handleSubmit(async (values) => {
   if (await submit(toDraft(values))) finish()
 })
 
-async function onRetry(): Promise<void> {
-  if (await retry()) finish()
-}
 </script>
 
 <template>
@@ -167,7 +164,7 @@ async function onRetry(): Promise<void> {
         severity="danger"
         outlined
         :loading="pending"
-        @click="onRetry"
+        @click="onSubmit"
       />
     </div>
 

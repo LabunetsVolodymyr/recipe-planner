@@ -20,10 +20,7 @@ export function useCreateRecipe() {
   const pending = ref(false)
   const error = ref<string | null>(null)
 
-  let lastDraft: RecipeDraft | null = null
-
   async function submit(draft: RecipeDraft): Promise<boolean> {
-    lastDraft = draft
     pending.value = true
     error.value = null
 
@@ -40,9 +37,5 @@ export function useCreateRecipe() {
     }
   }
 
-  async function retry(): Promise<boolean> {
-    return lastDraft ? submit(lastDraft) : false
-  }
-
-  return { pending, error, submit, retry }
+  return { pending, error, submit }
 }
