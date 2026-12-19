@@ -131,7 +131,7 @@ function handleSave(): void {
         <InputNumber
           id="edit-meal-servings"
           v-model="servings"
-          :min="0"
+          :min="1"
           :max="20"
           :invalid="Boolean(servingsError)"
           show-buttons

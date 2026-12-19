@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { RouterLink } from 'vue-router'
 import Button from 'primevue/button'
+import Message from 'primevue/message'
 import { type MealPlanEntry, type MealPlanEntryPatch, useMealPlanStore } from '@/entities/meal-plan'
 import { type Recipe, RecipeNotFoundError, loadRecipe } from '@/entities/recipe'
 import { StateView } from '@/shared/ui'
@@ -20,7 +21,7 @@ const isEditDialogVisible = ref(false)
 
 let lastRequestId = 0
 
-const isEmpty = computed(() => !loading.value && !error.value && !hasEntries.value)
+const isEmpty = computed(() => !loading.value && !hasEntries.value)
 
 const editingRecipeName = computed(() =>
   editingEntry.value ? recipesById.value[editingEntry.value.recipeId]?.name : undefined,
@@ -60,7 +61,7 @@ async function loadRecipesForPlan(): Promise<void> {
 
   recipesById.value = nextMap
   if (hasUnexpectedError) {
-    error.value = 'Не вдалося завантажити частину рецептів. Спробуйте ще раз.'
+    error.value = 'Не вдалося завантажити назви рецептів.'
   }
   loading.value = false
 }
@@ -112,13 +113,25 @@ watch(
       />
     </div>
 
+    <Message v-if="error && hasEntries" severity="warn" :closable="false">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span>{{ error }}</span>
+        <Button
+          label="Повторити"
+          icon="pi pi-refresh"
+          severity="warn"
+          text
+          size="small"
+          @click="loadRecipesForPlan"
+        />
+      </div>
+    </Message>
+
     <StateView
-      :loading="loading"
-      :error="error"
+      :loading="loading && !hasEntries"
       :empty="isEmpty"
       empty-title="План харчування порожній"
       empty-description="Додавайте рецепти на потрібні дні тижня та прийоми їжі."
-      @retry="loadRecipesForPlan"
     >
       <template #empty>
         <i class="pi pi-calendar text-3xl text-muted-color" aria-hidden="true" />
