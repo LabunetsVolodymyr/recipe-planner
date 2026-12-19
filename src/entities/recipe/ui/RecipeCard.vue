@@ -15,6 +15,7 @@ const emit = defineEmits<{
 
 defineSlots<{
   actions?: (props: { recipe: Recipe }) => unknown
+  'image-action'?: (props: { recipe: Recipe }) => unknown
 }>()
 
 const difficultySeverity = computed(() => {
@@ -31,7 +32,7 @@ const difficultySeverity = computed(() => {
 
 <template>
   <article
-    class="flex h-full flex-col overflow-hidden rounded-xl border border-surface-200 bg-surface-0 shadow-sm transition-shadow hover:shadow-md dark:border-surface-700 dark:bg-surface-900"
+    class="relative flex h-full flex-col overflow-hidden rounded-xl border border-surface-200 bg-surface-0 shadow-sm transition-shadow hover:shadow-md dark:border-surface-700 dark:bg-surface-900"
     @mouseenter="emit('hover', recipe)"
     @focusin="emit('hover', recipe)"
   >
@@ -58,6 +59,14 @@ const difficultySeverity = computed(() => {
         </div>
       </div>
     </component>
+    <div
+      v-if="$slots['image-action']"
+      class="pointer-events-none absolute inset-x-0 top-0 flex aspect-4/3 items-end justify-end p-3"
+    >
+      <div class="pointer-events-auto rounded-full bg-surface-0 shadow-md dark:bg-surface-900">
+        <slot name="image-action" :recipe="recipe" />
+      </div>
+    </div>
     <div
       v-if="$slots.actions"
       class="flex gap-2 border-t border-surface-200 p-3 dark:border-surface-700"
