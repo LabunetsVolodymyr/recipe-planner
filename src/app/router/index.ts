@@ -21,5 +21,8 @@ export const router = createRouter({
     { path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/pages/not-found') },
+    { path: '/my-recipes',
+      name: 'my-recipes',
+      component: () => import('@/pages/my-recipes') },
   ],
 })
