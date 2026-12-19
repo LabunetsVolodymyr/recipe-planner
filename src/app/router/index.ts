@@ -1,7 +1,23 @@
+import { nextTick } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
+
+let resolvePageLeave: (() => void) | null = null
+
+export function notifyPageLeave(): void {
+  const resolve = resolvePageLeave
+  resolvePageLeave = null
+  if (resolve) void nextTick(resolve)
+}
 
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  scrollBehavior(to, from, savedPosition) {
+    if (to.path === from.path) return savedPosition ?? false
+    const position = savedPosition ?? { top: 0 }
+    return new Promise((resolve) => {
+      resolvePageLeave = () => resolve(position)
+    })
+  },
   routes: [
     { path: '/',
       name: 'catalog',
