@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { RouterLink } from 'vue-router'
 import Button from 'primevue/button'
-import { type Recipe, RecipeCard, recipeRepository } from '@/entities/recipe'
+import { type Recipe, RecipeCard, RecipeNotFoundError, loadRecipe } from '@/entities/recipe'
 import { FavoriteButton, useFavoritesStore } from '@/features/toggle-favorite'
 import { StateView } from '@/shared/ui'
 
@@ -14,26 +14,30 @@ const recipes = ref<Recipe[]>([])
 const loading = ref(false)
 const error = ref<string | null>(null)
 
+let lastRequestId = 0
+
 const isEmpty = computed(() => !loading.value && !error.value && recipes.value.length === 0)
 
 async function loadFavorites(): Promise<void> {
+  const requestId = ++lastRequestId
+  error.value = null
+
   if (ids.value.length === 0) {
     recipes.value = []
-    error.value = null
+    loading.value = false
     return
   }
 
   loading.value = true
-  error.value = null
+  const results = await Promise.allSettled(ids.value.map((id) => loadRecipe(id)))
+  if (requestId !== lastRequestId) return
 
-  try {
-    const results = await Promise.all(ids.value.map((id) => recipeRepository.getById(id)))
-    recipes.value = results
-  } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Не вдалося завантажити обрані рецепти.'
-  } finally {
-    loading.value = false
-  }
+  const hasLoadError = results.some(
+    (r) => r.status === 'rejected' && !(r.reason instanceof RecipeNotFoundError),
+  )
+  recipes.value = results.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []))
+  if (hasLoadError) error.value = 'Не вдалося завантажити обрані рецепти. Спробуйте ще раз.'
+  loading.value = false
 }
 
 watch(
@@ -42,7 +46,7 @@ watch(
     const existingIds = new Set(recipes.value.map((r) => r.id))
     const hasNewId = nextIds.some((id) => !existingIds.has(id))
 
-    if (hasNewId) {
+    if (hasNewId || nextIds.length === 0) {
       void loadFavorites()
     } else {
       recipes.value = recipes.value.filter((r) => nextIds.includes(r.id))
