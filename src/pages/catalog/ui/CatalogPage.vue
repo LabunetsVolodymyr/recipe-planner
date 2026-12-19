@@ -6,6 +6,7 @@ import { MEAL_TYPE_LABELS } from '@/entities/tag'
 import { FilterByTag } from '@/features/filter-by-tag'
 import { SearchRecipes } from '@/features/search-recipes'
 import { SortRecipes } from '@/features/sort-recipes'
+import { FavoriteButton } from '@/features/toggle-favorite'
 import { RecipeList } from '@/widgets/recipe-list'
 import { useCatalogQuery } from '../model/useCatalogQuery'
 
@@ -99,6 +100,10 @@ watch(
       :error="error"
       @update:page="setPage"
       @retry="retry"
-    />
+    >
+      <template #image-action="{ recipe }">
+        <FavoriteButton :recipe-id="recipe.id" rounded />
+      </template>
+    </RecipeList>
   </div>
 </template>
