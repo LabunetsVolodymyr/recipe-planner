@@ -63,9 +63,16 @@ export function useCatalogQuery() {
   const route = useRoute()
   const router = useRouter()
 
-  const state = computed(() => parseQuery(route.query))
+  const ownRouteName = route.name
+  let lastState = parseQuery(route.query)
+
+  const state = computed(() => {
+    if (route.name === ownRouteName) lastState = parseQuery(route.query)
+    return lastState
+  })
 
   function update(patch: Partial<CatalogQuery>, mode: NavigationMode = 'push'): void {
+    if (route.name !== ownRouteName) return
     const resetsPage = Object.keys(patch).some((key) => key !== 'page')
     const next: CatalogQuery = {
       ...state.value,
