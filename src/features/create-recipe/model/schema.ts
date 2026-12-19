@@ -41,10 +41,17 @@ export const recipeFormSchema = z.object({
     .int('Лише ціле число')
     .min(1, 'Не може бути 0 або від’ємним')
     .max(1440, 'Не більше 1440 хвилин'),
-  servings: numberField('кількість порцій')
+   servings: numberField('кількість порцій')
     .int('Лише ціле число')
     .min(1, 'Мінімум 1 порція')
     .max(100, 'Не більше 100 порцій'),
+  calories: z
+    .number({ invalid_type_error: 'Вкажіть число' })
+    .int('Лише ціле число')
+    .min(0, 'Не може бути від’ємним')
+    .max(5000, 'Не більше 5000 ккал')
+    .nullable()
+    .optional(),
   difficulty: z.enum(['Easy', 'Medium', 'Hard']),
 })
 
@@ -60,7 +67,7 @@ export function toDraft(values: RecipeFormValues): RecipeDraft {
     cookTime: values.cookTime,
     servings: values.servings,
     difficulty: values.difficulty,
-    calories: 0,
+    calories: values.calories ?? 0,
     tags: [],
     mealTypes: [],
   }
