@@ -81,3 +81,19 @@ const daySections = computed(() =>
     </section>
   </div>
 </template>
+<style scoped>
+.meal-entry-enter-active,
+.meal-entry-leave-active {
+  transition: all 0.2s ease;
+}
+
+.meal-entry-enter-from,
+.meal-entry-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.meal-entry-move {
+  transition: transform 0.2s ease;
+}
+</style>
