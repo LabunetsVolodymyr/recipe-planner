@@ -47,12 +47,14 @@ const difficultySeverity = computed(() => {
         <h3 class="line-clamp-2 text-lg font-semibold">{{ recipe.name }}</h3>
         <p class="text-sm text-muted-color">{{ recipe.cuisine }}</p>
         <div class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-color">
-          <span
-            ><i class="pi pi-star-fill text-yellow-500" aria-hidden="true" />
-            {{ recipe.rating.toFixed(1) }}</span
-          >
+         <span v-if="recipe.reviewCount > 0">
+            <i class="pi pi-star-fill text-yellow-500" aria-hidden="true" />
+            {{ recipe.rating.toFixed(1) }}
+          </span>
           <span><i class="pi pi-clock" aria-hidden="true" /> {{ recipe.totalTime }} хв</span>
-          <span><i class="pi pi-bolt" aria-hidden="true" /> {{ recipe.calories }} ккал</span>
+          <span v-if="recipe.calories > 0">
+            <i class="pi pi-bolt" aria-hidden="true" /> {{ recipe.calories }} ккал
+          </span>
           <Tag :value="recipe.difficulty" :severity="difficultySeverity" class="ml-auto" />
         </div>
       </div>

@@ -31,6 +31,7 @@ const [instructions] = defineField('instructions')
 const [prepTime] = defineField('prepTime')
 const [cookTime] = defineField('cookTime')
 const [servings] = defineField('servings')
+const [calories] = defineField('calories')
 const [difficulty] = defineField('difficulty')
 
 const { pending, error, submit } = useCreateRecipe()
@@ -92,12 +93,13 @@ const onSubmit = handleSubmit(async (values) => {
       </small>
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-3">
-      <div class="flex flex-col gap-1">
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex min-w-0 flex-col gap-1">
         <label for="recipe-prep" class="text-sm font-medium">Підготовка, хв *</label>
         <InputNumber
           v-model="prepTime"
           input-id="recipe-prep"
+          fluid
           :min="0"
           :use-grouping="false"
           :invalid="Boolean(errors.prepTime)"
@@ -107,11 +109,12 @@ const onSubmit = handleSubmit(async (values) => {
         </small>
       </div>
 
-      <div class="flex flex-col gap-1">
+      <div class="flex min-w-0 flex-col gap-1">
         <label for="recipe-cook" class="text-sm font-medium">Готування, хв *</label>
         <InputNumber
           v-model="cookTime"
           input-id="recipe-cook"
+          fluid
           :min="0"
           :use-grouping="false"
           :invalid="Boolean(errors.cookTime)"
@@ -121,17 +124,33 @@ const onSubmit = handleSubmit(async (values) => {
         </small>
       </div>
 
-      <div class="flex flex-col gap-1">
+      <div class="flex min-w-0 flex-col gap-1">
         <label for="recipe-servings" class="text-sm font-medium">Порцій *</label>
         <InputNumber
           v-model="servings"
           input-id="recipe-servings"
+          fluid
           :min="1"
           :use-grouping="false"
           :invalid="Boolean(errors.servings)"
         />
         <small v-if="errors.servings" class="text-red-600 dark:text-red-400">
           {{ errors.servings }}
+        </small>
+      </div>
+
+      <div class="flex min-w-0 flex-col gap-1">
+        <label for="recipe-calories" class="text-sm font-medium">Калорійність, ккал</label>
+        <InputNumber
+          v-model="calories"
+          input-id="recipe-calories"
+          fluid
+          :min="0"
+          :use-grouping="false"
+          :invalid="Boolean(errors.calories)"
+        />
+        <small v-if="errors.calories" class="text-red-600 dark:text-red-400">
+          {{ errors.calories }}
         </small>
       </div>
     </div>
@@ -142,6 +161,7 @@ const onSubmit = handleSubmit(async (values) => {
         v-model="difficulty"
         input-id="recipe-difficulty"
         :options="DIFFICULTY_OPTIONS"
+        class="w-full"
         option-label="label"
         option-value="value"
         :invalid="Boolean(errors.difficulty)"
