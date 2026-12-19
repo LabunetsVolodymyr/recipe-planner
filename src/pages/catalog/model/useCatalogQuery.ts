@@ -82,18 +82,10 @@ export function useCatalogQuery() {
 
   return {
     state,
-    setSearch: (value: string) => {
-      const q = value.trim()
-      update(q ? { q, tag: undefined, mealType: undefined } : { q })
-    },
-    setFilter: (filter: { tag: string | null; mealType: MealType | null }) => {
-      const active = Boolean(filter.tag || filter.mealType)
-      update({
-        tag: filter.tag ?? undefined,
-        mealType: filter.mealType ?? undefined,
-        ...(active ? { q: '' } : {}),
-      })
-    },
+    setSearch: (value: string) => update({ q: value.trim() }),
+    setFilter: (filter: { tag: string | null; mealType: MealType | null }) =>
+      update({ tag: filter.tag ?? undefined, mealType: filter.mealType ?? undefined }),
+    resetFilters: () => update({ q: '', tag: undefined, mealType: undefined }),
     setSort: (sort: { sortBy?: RecipeSortField; order: SortOrder }) => update(sort),
     setPage: (page: number, mode: NavigationMode = 'push') => update({ page }, mode),
   }
