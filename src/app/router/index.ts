@@ -12,7 +12,8 @@ export function notifyPageLeave(): void {
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   scrollBehavior(to, from, savedPosition) {
-    if (to.path === from.path) return savedPosition ?? false
+    const isFirstLoad = from.matched.length === 0
+    if (isFirstLoad || to.path === from.path) return savedPosition ?? false
     const position = savedPosition ?? { top: 0 }
     return new Promise((resolve) => {
       resolvePageLeave = () => resolve(position)
