@@ -100,8 +100,8 @@ watch(
           :recipe="recipe"
           :to="{ name: 'recipe', params: { id: recipe.id } }"
         >
-          <template #actions="{ recipe: cardRecipe }">
-            <FavoriteButton :recipe-id="cardRecipe.id" show-label />
+          <template #image-action="{ recipe: cardRecipe }">
+            <FavoriteButton :recipe-id="cardRecipe.id" rounded />
           </template>
         </RecipeCard>
       </div>

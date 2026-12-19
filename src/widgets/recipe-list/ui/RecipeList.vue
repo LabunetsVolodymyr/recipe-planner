@@ -19,6 +19,7 @@ const emit = defineEmits<{
 
 defineSlots<{
   actions?: (props: { recipe: Recipe }) => unknown
+  'image-action'?: (props: { recipe: Recipe }) => unknown
 }>()
 
 const isEmpty = computed(() => props.recipes.length === 0)
@@ -37,6 +38,9 @@ const showPagination = computed(() => !props.error && props.total > 0)
           >
             <template v-if="$slots.actions" #actions="{ recipe: item }">
               <slot name="actions" :recipe="item" />
+            </template>
+            <template v-if="$slots['image-action']" #image-action="{ recipe: item }">
+              <slot name="image-action" :recipe="item" />
             </template>
           </RecipeCard>
         </li>
